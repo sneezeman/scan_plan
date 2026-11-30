@@ -97,7 +97,7 @@ full annotated template.
 | `scan_pixel_size`      | number   | Target scan pixel size in nm             |
 | `rois`                 | array    | Pre-defined ROI bounding boxes           |
 
-`binning` only changes how the volume is displayed. Use it when `volume_path` holds a binned copy of the prescan, for example to load faster. `prescan_pixel_size_xy` and `prescan_z_step` stay at the unbinned values, and so do the coordinates of ROIs, match points and every export. The app assumes the same binning on all three axes.
+`binning` only changes how the volume is displayed. Use it when `volume_path` holds a binned copy of the prescan, for example to load faster. `prescan_pixel_size_xy` and `prescan_z_step` stay at the unbinned values, and so do the coordinates of ROIs, match points and every export. The app assumes the same binning on all three axes. The startup wizard shows a **Check** line with the file voxel size, the unbinned volume and the field of view that follow from your entries. If the field of view does not match the sample, a pixel size, the binning or the dimensions is wrong.
 
 ### Instrument Defaults
 

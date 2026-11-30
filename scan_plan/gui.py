@@ -152,14 +152,32 @@ class ConfigDialog(QtWidgets.QDialog):
         self.spin_prescan_xy.setDecimals(2)
         self.spin_prescan_xy.setValue(float(config.get("prescan_pixel_size_xy", 150)))
         self.spin_prescan_xy.setSuffix(" nm")
-        form.addRow("Prescan pixel size XY:", self.spin_prescan_xy)
+        self.spin_prescan_xy.setToolTip(
+            "Pixel size of the prescan as acquired. Do not multiply it by the binning."
+        )
+        form.addRow("Prescan pixel size XY (unbinned):", self.spin_prescan_xy)
 
         self.spin_prescan_z = QtWidgets.QDoubleSpinBox()
         self.spin_prescan_z.setRange(0.01, 100000.0)
         self.spin_prescan_z.setDecimals(2)
         self.spin_prescan_z.setValue(float(config.get("prescan_z_step", 150)))
         self.spin_prescan_z.setSuffix(" nm")
-        form.addRow("Prescan Z step:", self.spin_prescan_z)
+        self.spin_prescan_z.setToolTip(
+            "Slice spacing of the prescan as acquired. Do not multiply it by the binning."
+        )
+        form.addRow("Prescan Z step (unbinned):", self.spin_prescan_z)
+
+        self.lbl_volume_summary = QtWidgets.QLabel()
+        self.lbl_volume_summary.setWordWrap(True)
+        self.lbl_volume_summary.setToolTip(
+            "Computed from the fields above. A field of view that does not match the sample "
+            "means a pixel size, the binning or the dimensions is wrong."
+        )
+        form.addRow("Check:", self.lbl_volume_summary)
+        for w in (self.spin_binning, self.spin_dim_x, self.spin_dim_y, self.spin_dim_z,
+                  self.spin_prescan_xy, self.spin_prescan_z):
+            w.valueChanged.connect(self._update_volume_summary)
+        self._update_volume_summary()
 
         self.spin_scan_px = QtWidgets.QDoubleSpinBox()
         self.spin_scan_px.setRange(0.01, 100000.0)
@@ -210,6 +228,18 @@ class ConfigDialog(QtWidgets.QDialog):
             self.txt_volume.setText(path)
             self._detect_dims(path)
             self._try_prefill_dims_from_filename(path)
+
+    def _update_volume_summary(self, *_):
+        """Show what the binning, dimensions and pixel sizes add up to."""
+        b = self.spin_binning.value()
+        xy, z = self.spin_prescan_xy.value(), self.spin_prescan_z.value()
+        px = [w.value() * b for w in (self.spin_dim_x, self.spin_dim_y, self.spin_dim_z)]
+        fov = [px[0] * xy / 1000, px[1] * xy / 1000, px[2] * z / 1000]
+        self.lbl_volume_summary.setText(
+            f"File voxel {xy * b:g} × {xy * b:g} × {z * b:g} nm\n"
+            f"Unbinned volume {px[0]} × {px[1]} × {px[2]} px\n"
+            f"Field of view {fov[0]:.4g} × {fov[1]:.4g} × {fov[2]:.4g} µm"
+        )
 
     # Match `_<int>x<int>x<int>` immediately before the file extension.
     # Accepts either lowercase `x` or uppercase `X` as the separator.
