@@ -1,10 +1,14 @@
-<!-- <img width="300" height="150" alt="Gemini_Generated_Image_upewhiupewhiupew" src="https://github.com/user-attachments/assets/99eb6095-e09c-4395-9b50-4071c6e2aedb" /> -->
+# scan_plan
 
-**Python 3.10+ | scipy 1.15+ | PyQt5**
+Desktop GUI for planning local tomography scans inside a larger sample.
 
-GUI for planning a scanning strategy in high-resolution tomography.
+At a nano-imaging beamline the field of view of one scan is a cylinder far smaller than the sample. Before a beamtime we take a low-resolution overview (prescan), mark the regions we want at high resolution, and then need motor positions for every scan. `scan_plan` does the steps in between:
 
-Plan cylindrical scan regions within a 3D prescan volume, pack them efficiently using bounding-box ROIs, and register coordinates between prescan and machine reference frames using dual SVD/Optimizer transformation models.
+- shows the prescan volume in 3D and fills the marked regions with scan cylinders
+- registers the prescan to the instrument frame from a few matched points
+- writes the motor positions for the beamline, plus files to check the plan in Fiji and WebKnossos
+
+It is used at ESRF ID16A, and the instrument constants are kept in a separate JSON file so they can be adapted.
 
 ## Installation
 
@@ -176,7 +180,7 @@ pytest
 - Automatic cylinder grid generation with three fill modes: Strict, Center, Coverage
 - Manual cylinder placement with bulk paste support
 - ROI management from WebKnossos NML files or manual entry
-- Dual coordinate registration (SVD Kabsch + SciPy Optimizer) with per-point error analysis, automatic X-flip detection, and near-collinear point warnings
+- Coordinate registration with two models (SVD Kabsch and a SciPy optimizer), per-point errors, automatic X-flip detection and a warning for nearly collinear points
 - Motor coordinate registration mode — match prescan pixels directly against su/sv/sz motor positions without a refscan
 - NML export for standard and expanded bounding boxes
 - Machine coordinate export with motor positions, Fiji-compatible coordinates, and WebKnossos NML bounding boxes
